@@ -3,11 +3,12 @@ import { Vector3 } from "./vendor/three.min.js?v=2";
 // Switches
 export const EYES = true; // false removes the cartoon eyes
 const BLINK = true;       // false keeps the eyes open
+const SIDEWAYS = true;  // true turns the ovals on their side, so they are wide instead of tall
 
 // Controls: 1 is the default for all three
-const EYE_SIZE = 1    // how big the eyes are: 1.5 is 50% bigger, 0.5 is half the size
-const EYE_SPACING = 1; // how far apart they are: 1.2 is 20% wider, 0.8 is 20% closer
-const EYE_OVAL = 0.5;    // their shape: 1 is the tall oval, 0 is a perfect circle, 0.5 is halfway
+const EYE_SIZE = 0.9    // how big the eyes are: 1.5 is 50% bigger, 0.5 is half the size
+const EYE_SPACING = 0.95; // how far apart they are: 1.2 is 20% wider, 0.8 is 20% closer
+const EYE_OVAL = 0.5;    // their shape: 1 is the full oval, 0 is a perfect circle, 0.5 is halfway
 
 // Fine details (sizes and positions are fractions of the model's height)
 const LOOK = {
@@ -15,7 +16,7 @@ const LOOK = {
   right: [0.077, 0.861, 0.102],
   width: 0.052,
   height: 0.084,
-  iris: 0.62,   // iris size compared with the eye's width
+  iris: 0.62,   // iris size compared with the eye's short side
   reach: 180,   // how far away the cursor is, in pixels, when the pupils reach the edge
   ease: 14,     // higher follows the cursor faster
   blinkEvery: [5, 12],  // random wait between blinks, in seconds [shortest, longest]
@@ -24,26 +25,33 @@ const LOOK = {
   doubleBlink: 0.15,    // chance of blinking twice in a row: 0 is never, 1 is always
 };
 
+// Each eye is drawn 100 units across its short side, then scaled to fit the model
+const LONG = 100 * (1 + (LOOK.height / LOOK.width - 1) * EYE_OVAL);
+const WIDE = SIDEWAYS ? LONG : 100;
+const TALL = SIDEWAYS ? 100 : LONG;
+
+// Wide eyes move apart by their extra width, so the gap between them stays the same
+const GAP = Math.hypot(...LOOK.left.map((value, i) => value - LOOK.right[i]));
+const APART = EYE_SPACING * (1 + ((WIDE / 100 - 1) * LOOK.width) / GAP);
+
 // Move an eye away from or towards the point halfway between the two
 const spread = (spot, other) => spot.map((value, i) => {
   const middle = (value + other[i]) / 2;
-  return middle + (value - middle) * EYE_SPACING;
+  return middle + (value - middle) * APART;
 });
 const SPOTS = [spread(LOOK.left, LOOK.right), spread(LOOK.right, LOOK.left)];
 
-// Each eye is drawn 100 units wide, then scaled to fit the model
-const TALL = 100 * (1 + (LOOK.height / LOOK.width - 1) * EYE_OVAL);
 const IRIS = 50 * LOOK.iris;
-const ROOM = { x: 50 - IRIS - 5, y: TALL / 2 - IRIS - 9 };
+const ROOM = { x: WIDE / 2 - IRIS - 5, y: TALL / 2 - IRIS - 9 };
 
 // The eyelid waits above the eye and drops down over it
 const LIFT = TALL + 20;
-const LID = `M-60 ${-TALL / 2 - 20} H60 V${TALL / 2 - 26} Q0 ${TALL / 2 + 10} -60 ${TALL / 2 - 26} Z`;
+const LID = `M${-WIDE / 2 - 10} ${-TALL / 2 - 20} H${WIDE / 2 + 10} V${TALL / 2 - 26} Q0 ${TALL / 2 + 10} ${-WIDE / 2 - 10} ${TALL / 2 - 26} Z`;
 
 const eye = (id) => `
   <g class="eye"><g class="body">
-    <clipPath id="${id}"><ellipse rx="50" ry="${TALL / 2}"/></clipPath>
-    <ellipse rx="50" ry="${TALL / 2}" fill="url(#eye-white)"/>
+    <clipPath id="${id}"><ellipse rx="${WIDE / 2}" ry="${TALL / 2}"/></clipPath>
+    <ellipse rx="${WIDE / 2}" ry="${TALL / 2}" fill="url(#eye-white)"/>
     <g clip-path="url(#${id})">
       <g class="pupil">
         <circle r="${IRIS}" fill="url(#eye-iris)"/>

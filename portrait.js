@@ -3,7 +3,7 @@ import {
   MeshStandardMaterial, PerspectiveCamera, Scene, Vector3, WebGLRenderer,
 } from "./vendor/three.min.js?v=2";
 import { TOON, createToon } from "./toon.js?v=5";
-import { EYES, createEyes } from "./eyes.js?v=7";
+import { EYES, createEyes } from "./eyes.js?v=9";
 
 // Tune the model from here
 const MAX_TURN = 15;     // degrees left and right
