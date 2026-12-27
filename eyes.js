@@ -5,10 +5,11 @@ export const EYES = true; // false removes the cartoon eyes
 const BLINK = true;       // false keeps the eyes open
 const SIDEWAYS = true;  // true turns the ovals on their side, so they are wide instead of tall
 
-// Controls: 1 is the default for all three
+// Controls: 1 is the default for all of these
 const EYE_SIZE = 0.9    // how big the eyes are: 1.5 is 50% bigger, 0.5 is half the size
 const EYE_SPACING = 0.95; // how far apart they are: 1.2 is 20% wider, 0.8 is 20% closer
 const EYE_OVAL = 0.5;    // their shape: 1 is the full oval, 0 is a perfect circle, 0.5 is halfway
+const EYE_THIN = 0.875;      // how thin they are: 1 is the full thickness, 0 is a very thin slit
 
 // Fine details (sizes and positions are fractions of the model's height)
 const LOOK = {
@@ -25,14 +26,15 @@ const LOOK = {
   doubleBlink: 0.15,    // chance of blinking twice in a row: 0 is never, 1 is always
 };
 
-// Each eye is drawn 100 units across its short side, then scaled to fit the model
+// Each eye is drawn 100 units across its short side at full thickness, then scaled to fit the model
 const LONG = 100 * (1 + (LOOK.height / LOOK.width - 1) * EYE_OVAL);
-const WIDE = SIDEWAYS ? LONG : 100;
-const TALL = SIDEWAYS ? 100 : LONG;
+const SHORT = 100 * (0.05 + 0.95 * EYE_THIN);
+const WIDE = SIDEWAYS ? LONG : SHORT;
+const TALL = SIDEWAYS ? SHORT : LONG;
 
 // Wide eyes move apart by their extra width, so the gap between them stays the same
 const GAP = Math.hypot(...LOOK.left.map((value, i) => value - LOOK.right[i]));
-const APART = EYE_SPACING * (1 + ((WIDE / 100 - 1) * LOOK.width) / GAP);
+const APART = EYE_SPACING * (1 + (Math.max(WIDE / 100 - 1, 0) * LOOK.width) / GAP);
 
 // Move an eye away from or towards the point halfway between the two
 const spread = (spot, other) => spot.map((value, i) => {
@@ -42,11 +44,13 @@ const spread = (spot, other) => spot.map((value, i) => {
 const SPOTS = [spread(LOOK.left, LOOK.right), spread(LOOK.right, LOOK.left)];
 
 const IRIS = 50 * LOOK.iris;
-const ROOM = { x: WIDE / 2 - IRIS - 5, y: TALL / 2 - IRIS - 9 };
+const ROOM = { x: Math.max(WIDE / 2 - IRIS - 5, 0), y: Math.max(TALL / 2 - IRIS - 9, 0) }; // how far the pupils can move
 
-// The eyelid waits above the eye and drops down over it
+// The eyelid waits above the eye and drops down over it. Its curve flattens as the eye gets thinner.
+const CURVE = Math.min(TALL / 100, 1);
+const LID_SIDE = TALL / 2 - 26 * CURVE;
 const LIFT = TALL + 20;
-const LID = `M${-WIDE / 2 - 10} ${-TALL / 2 - 20} H${WIDE / 2 + 10} V${TALL / 2 - 26} Q0 ${TALL / 2 + 10} ${-WIDE / 2 - 10} ${TALL / 2 - 26} Z`;
+const LID = `M${-WIDE / 2 - 10} ${-TALL / 2 - 20} H${WIDE / 2 + 10} V${LID_SIDE} Q0 ${TALL / 2 + 10 * CURVE} ${-WIDE / 2 - 10} ${LID_SIDE} Z`;
 
 const eye = (id) => `
   <g class="eye"><g class="body">
