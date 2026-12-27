@@ -11,6 +11,11 @@ const revealObserver = new IntersectionObserver((entries) => {
 
 document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
+// The memory cells on the Diagnostic AI card switch off one by one, last to first
+document.querySelectorAll(".cells i").forEach((cell, i, cells) => {
+  cell.style.setProperty("--turn", cells.length - 1 - i);
+});
+
 // Count a number up the first time it is fully in view: slow at first, then faster and faster
 const COUNT_TIME = 1600;  // milliseconds
 const COUNT_START = 0.7;  // size of the number at 0, compared with its full size

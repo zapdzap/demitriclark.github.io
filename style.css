@@ -16,6 +16,7 @@
   --underline: hsl(217.2 91.2% 52% / 0.32);
   --signal: #2fa36b;
   --green: #1c7a50;
+  --warm: #bf560f; /* orange of the sign-in screen and the Swing logo */
 
   /* Typography */
   --font: "Geist", system-ui, sans-serif;
@@ -62,6 +63,7 @@
   --underline: hsl(217.2 91.2% 52% / 0.6);
   --signal: #5fd39a;
   --green: #3fae7c;
+  --warm: #f5a53a;
 }
 
 /* Base */
@@ -469,7 +471,7 @@ nav ul a[aria-current] { background: var(--surface-hover); }
   align-items: start;
   gap: var(--space-md);
   overflow: hidden;
-  background: linear-gradient(100deg, #5bab80, #17412d);
+  background: linear-gradient(100deg, #5bab80, #14402b 58%, #05170e);
 }
 
 .phone {
@@ -528,42 +530,20 @@ nav ul a[aria-current] { background: var(--surface-hover); }
 
 .video a:hover svg { transform: scale(1.1); }
 
-/* Current role: same colors in both themes, sized like the project card it replaced */
+/* Current role: white with black text in both themes, to match the logo */
 .role-card {
-  /* Blue version: #015687, #012f4d and images/precision-cobotics.webp in index.html */
-  --card-from: #0f0f0f;
-  --card-to: #070808;
-  --panel: 7.5625rem; /* size of the white logo panel */
-  --slant: 1.25rem;   /* how steep its edge is */
-  position: relative;
   min-height: 16.5rem;
-  padding: 0;
   display: grid;
-  grid-template-rows: var(--panel) 1fr;
-  overflow: hidden;
+  grid-template-rows: 7.5625rem 1fr;
   border-radius: var(--radius-xl);
-  background: none;
-  color: #fff;
+  background: #fff;
+  color: #0f0f0f;
 }
-
-/* The dark side stops just under the white panel, so none shows around the card's edge */
-.role-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(120deg, var(--card-from), var(--card-from));
-  clip-path: polygon(0 calc(var(--panel) - 2px), 100% calc(var(--panel) - var(--slant) - 2px), 100% 100%, 0 100%);
-}
-
-.role-logo,
-.role-text { position: relative; }
 
 .role-logo {
-  padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + var(--slant));
+  padding: var(--space-sm) var(--space-md);
   display: grid;
   place-items: center;
-  background: #fff;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--slant)), 0 100%);
 }
 
 .role-logo img {
@@ -580,89 +560,65 @@ nav ul a[aria-current] { background: var(--surface-hover); }
 }
 
 .role-text h3 {
-  font-size: 1.375rem;
+  font-size: clamp(1.25rem, 1.75vw, 1.375rem);
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
 
 .role-text p {
-  color: #d9dcda;
+  color: inherit;
   font-size: var(--text-sm);
   line-height: 1.4;
 }
 
-.role-text .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  color: #fff;
-  font-size: var(--text-xs);
+.role-text .eyebrow { font-size: var(--text-xs); }
+
+.role-text .role-dates { font-weight: 600; }
+
+/* Diagnostic AI: a block of memory that empties down to what training really used */
+.cells {
+  display: grid;
+  grid-template-rows: repeat(4, 0.6875rem);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column; /* fills from the left, like a gauge */
+  gap: 0.25rem;
 }
 
-.role-text .role-dates {
-  color: #fff;
-  font-weight: 600;
+.cells i {
+  border-radius: 0.2rem;
+  background: var(--warm);
 }
 
-/* A pulsing dot marks the role as current */
-.role-text .eyebrow::before {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: #fff;
-  animation: pulse 2s ease-out infinite;
+/* 11 of the 40 cells stay lit: 27.5%, the middle of 25-30% */
+.cells i:nth-child(n + 12) { background: var(--line); }
+.js .ai-card.visible .cells i:nth-child(n + 12) {
+  animation: switch-off 0.4s calc(var(--turn, 0) * 35ms + 0.7s) backwards; /* script.js gives each cell its turn */
 }
 
-@keyframes pulse {
-  from { box-shadow: 0 0 0 0 #ffffffb3; }
-  70%, to { box-shadow: 0 0 0 0.625rem #ffffff00; }
+@keyframes switch-off {
+  from { background: var(--warm); }
 }
 
-/* The logo panel wipes in over the dark side when the card appears */
-.js .role-card:not(.visible) .role-logo { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
-.js .role-card:not(.visible)::before { clip-path: none; }
-.js .role-card.visible .role-logo { animation: wipe-in 0.8s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-.js .role-card.visible::before { animation: fill-card 1.05s; }
-
-@keyframes wipe-in {
-  from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+.memory .note {
+  margin-top: var(--space-xs);
+  line-height: 1.4;
 }
 
-@keyframes fill-card {
-  from, 99% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+.memory b {
+  color: var(--warm);
+  font-size: var(--text-lg);
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
 
 .title .decision { margin-top: 0.25rem; }
 .summary { font-size: var(--text-sm); }
 
 /* Small visuals in the side cards */
-.bars,
 .edits,
 .figures {
   font-size: var(--text-sm);
 }
-
-.bars li {
-  display: grid;
-  grid-template-columns: 3rem 1fr 3.75rem; /* same width in every row, so the bars compare fairly */
-  align-items: center;
-  gap: var(--space-xs);
-  color: var(--muted);
-}
-
-.bars i {
-  width: var(--size);
-  height: 1.125rem;
-  border-radius: 0.2rem;
-  background: var(--text);
-}
-
-.bars li + li { margin-top: 0.375rem; }
-.bars + .note { margin-top: 0.625rem; }
-.bars b { color: var(--text); text-align: right; white-space: nowrap; }
-.bars .after i { background: var(--link); }
-.bars .after b { color: var(--link); }
 
 .edits li {
   padding-block: 0.375rem;
@@ -985,22 +941,13 @@ nav ul a[aria-current] { background: var(--surface-hover); }
 
   .role-card {
     min-height: 12.125rem;
-    --panel: 52.4%;
-    --slant: 2rem;
-    grid-template: 1fr / var(--panel) 1fr;
+    grid-template: 1fr / 1fr 1.2fr;
   }
 
-  .role-card::before {
-    clip-path: polygon(calc(var(--panel) - 2px) 0, 100% 0, 100% 100%, calc(var(--panel) - var(--slant) - 2px) 100%);
-  }
-
-  .role-logo {
-    padding: var(--space-sm) calc(var(--space-sm) + var(--slant)) var(--space-sm) var(--space-md);
-    clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
-  }
-
+  .role-logo { padding-right: var(--space-sm); }
   .role-logo img { max-width: 16rem; }
-  .role-text { padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-xs); }
+  .role-text { padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-sm); }
+
   .lead-card {
     grid-template-columns: 1fr 1.2fr;
   }
@@ -1104,10 +1051,7 @@ nav ul a[aria-current] { background: var(--surface-hover); }
   .portrait > *,
   .video img,
   .video svg { transition: none; }
-  .role-text .eyebrow::before { animation: none; }
-  .js .role-card.visible .role-logo,
-  .js .role-card.visible::before { animation: none; }
-  .js .role-card:not(.visible) .role-logo { clip-path: none; }
+  .js .ai-card.visible .cells i { animation: none !important; }
 
   .js .reveal {
     opacity: 1;
